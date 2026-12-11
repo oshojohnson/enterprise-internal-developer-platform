@@ -1,0 +1,39 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.52", fontname="DejaVu Sans", labelloc=t, label="Self-Service Internal Developer Platform", fontsize=20];
+node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#44729e", fontcolor="#172b45", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10"];
+edge [color="#64748b", fontcolor="#475569", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+dev [label="Developer
+SSO / GitHub OAuth"];
+portal [label="Backstage
+Catalog + scaffolder + permissions"];
+template [label="Golden-path template"];
+repo [label="GitHub service repo
+Code + CI + docs"];
+ci [label="CI pipeline
+Tests + signed build"];
+git [label="Platform GitOps repo
+Reviewed change"];
+argo [label="Argo CD
+ApplicationSet"];
+policy [label="Kyverno / RBAC
+Quota + network policy"];
+ns [label="Service namespace
+App + Helm"];
+secret [label="External Secrets
+Cloud secret store"];
+obs [label="Grafana / TechDocs
+Service ownership"];
+subgraph cluster_cluster { label="Kubernetes platform"; style="rounded,dashed"; color="#94a3b8"; fontname="DejaVu Sans"; fontsize=11; argo; policy; ns; secret; obs; }
+dev -> portal [label="request service"];
+template -> portal [label="approved template"];
+portal -> repo [label="scaffold"];
+repo -> ci [label="build"];
+ci -> git [label="propose release"];
+git -> argo [label="reconcile"];
+argo -> policy [label="admission"];
+policy -> ns [label="deploy"];
+secret -> ns [label="scoped secrets"];
+ns -> obs [label="telemetry"];
+repo -> obs [label="documentation"];
+obs -> portal [label="catalog links"];
+}
